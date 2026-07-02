@@ -15,7 +15,7 @@ class APIResponse(BaseModel):
     timestamp: str
     path: str
 
-def create_success(statusCode: int, message: str, data: Any, request: Request) -> APIResponse:
+def success_response(statusCode: int, message: str, data: Any, request: Request) -> APIResponse:
     return APIResponse(
         statusCode = statusCode,
         message = message,
@@ -62,11 +62,11 @@ def create_students(student: StudentRequestDTO, request: Request):
     #     "message": "Thêm thành công",
     #     "data": new_student
     # }
-    return create_success(201, "Thêm thành công", new_student, request)
+    return success_response(201, "Thêm thành công", new_student, request)
     
 
 # API Lấy sinh viên theo ID
-@app.get("/students/{student_id}", tags=["Students"], status_code=status.HTTP_200_OK, response_model=StudentResponseDTO)
+@app.get("/students/{student_id}", tags=["Students"], status_code=status.HTTP_200_OK, response_model=APIResponse)
 def get_student(student_id: int, request: Request):
     student_find = next((s for s in students_dtb if s.get("id") == student_id), None)
     if student_find is None:
@@ -80,7 +80,8 @@ def get_student(student_id: int, request: Request):
     #     "data": student_find
     # }
     # return student_find
-    return create_success(200, "Lấy thành công", student_find, request)
+    student_dto = StudentResponseDTO(**student_find)
+    return success_response(200, "Lấy thành công", student_dto, request)
 # Yêu cầu: trả về đúng cú pháp {
     #     "status_code": status.HTTP_201_CREATED,
     #     "message": "Thêm thành công",
